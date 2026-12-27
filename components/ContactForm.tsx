@@ -10,11 +10,15 @@ export type Field = { name: string; type: string; placeholder: string | null; re
 export default function ContactForm({ fields, submitLabel = "Submit", successMessage, source, light }: { fields: Field[]; submitLabel?: string; successMessage?: string; source: string; light?: boolean }) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState<string>("");
+  const [mailto, setMailto] = useState<string>("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries());
+    // The same message as a ready email, offered when the form could not deliver it
+    const text = Object.entries(data).filter(([k, v]) => k !== "website" && v).map(([k, v]) => `${k.replace(/-/g, " ")}: ${v}`).join("\n");
+    setMailto(`mailto:info@thespark.ai?subject=${encodeURIComponent("Website inquiry")}&body=${encodeURIComponent(text)}`);
     setState("sending");
     try {
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, source }) });
@@ -69,7 +73,11 @@ export default function ContactForm({ fields, submitLabel = "Submit", successMes
       {/* honeypot */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       {rows}
-      {state === "error" && <p className="mb-4 text-sm text-[#ff6868]">{error}. You can also email us at info@thespark.ai.</p>}
+      {state === "error" && (
+        <p className={`mb-4 text-sm ${light ? "text-[#c62828]" : "text-white"}`} role="alert">
+          {error}. <a href={mailto} className="font-semibold underline">Send it by email instead</a>, to info@thespark.ai.
+        </p>
+      )}
       <button type="submit" className="btn disabled:opacity-60" disabled={state === "sending"}>
         {state === "sending" ? "Sending…" : submitLabel}
       </button>
