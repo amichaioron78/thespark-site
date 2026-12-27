@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
  *
  * Delivery, first one that is set:
  *  - CONTACT_SCRIPT_URL: Google Apps Script web app in the studio's own Google account that mails the
- *    message to info@ (source: docs/contact-mailer.gs). It has to answer {"ok":true}.
+ *    message to the studio (source: docs/contact-mailer.gs). It has to answer {"ok":true}.
  *  - RESEND_API_KEY: Resend (email). Optional CONTACT_TO / CONTACT_FROM.
  * When the message was not delivered the endpoint answers with an error and the form offers
  * the visitor the same message as a ready email, so an enquiry is never lost behind a success message.

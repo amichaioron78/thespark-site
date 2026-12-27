@@ -1,9 +1,10 @@
 /**
- * Contact form mailer: a Google Apps Script web app that mails website enquiries to info@thespark.ai.
+ * Contact form mailer: a Google Apps Script web app that mails website enquiries to the studio.
  * Deploy as a web app: execute as the owner, access "Anyone". Put its /exec address in CONTACT_SCRIPT_URL.
  * The recipient is fixed here, so the address can never be used to mail anyone else.
  */
-var TO = "info@thespark.ai";
+// Not info@: mail this account sends to info@ stays in Sent only and never reaches its inbox.
+var TO = "amichai@thespark.ai";
 
 function doPost(e) {
   try {
