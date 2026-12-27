@@ -3,7 +3,10 @@ import { NextResponse } from "next/server";
 /**
  * Contact-form endpoint. Replaces Webflow's built-in form handling.
  *
- * Delivery: Resend (email), when RESEND_API_KEY is set. Optional CONTACT_TO / CONTACT_FROM.
+ * Delivery, first one that is set:
+ *  - CONTACT_SCRIPT_URL: Google Apps Script web app in the studio's own Google account that mails the
+ *    message to info@ (source: docs/contact-mailer.gs). It has to answer {"ok":true}.
+ *  - RESEND_API_KEY: Resend (email). Optional CONTACT_TO / CONTACT_FROM.
  * When the message was not delivered the endpoint answers with an error and the form offers
  * the visitor the same message as a ready email, so an enquiry is never lost behind a success message.
  */
@@ -28,6 +31,23 @@ async function sendWithResend(key: string, email: string, name: string, source: 
   return res.ok;
 }
 
+async function sendWithScript(url: string, email: string, name: string, source: string, text: string) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, name, source, text }),
+    signal: AbortSignal.timeout(20000),
+  });
+  // Apps Script answers 200 for its own error pages too, so only {"ok":true} counts as delivered.
+  const answer = await res.text();
+  let ok = false;
+  try {
+    ok = res.ok && JSON.parse(answer).ok === true;
+  } catch {}
+  if (!ok) console.error("[contact] script error", res.status, answer.slice(0, 200));
+  return ok;
+}
+
 export async function POST(req: Request) {
   let body: Record<string, string>;
   try {
@@ -49,12 +69,16 @@ export async function POST(req: Request) {
     .map(([k, v]) => `${k.replace(/-/g, " ")}: ${String(v).trim()}`)
     .join("\n");
 
+  const script = process.env.CONTACT_SCRIPT_URL;
   const key = process.env.RESEND_API_KEY;
   try {
+    if (script && (await sendWithScript(script, email, name, source, text))) {
+      return NextResponse.json({ ok: true, via: "script" });
+    }
     if (key && (await sendWithResend(key, email, name, source, text))) {
       return NextResponse.json({ ok: true, via: "email" });
     }
-    if (!key) console.error("[contact] not delivered: RESEND_API_KEY is not set");
+    if (!script && !key) console.error("[contact] not delivered: no CONTACT_SCRIPT_URL or RESEND_API_KEY");
   } catch (err) {
     console.error("[contact] delivery failed", err);
   }

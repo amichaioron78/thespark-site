@@ -44,10 +44,12 @@ npm run dev
 
 ## Contact form
 
-`POST /api/contact` sends the submission by email through [Resend](https://resend.com).
+`POST /api/contact` mails the submission, either through a Google Apps Script web app in the studio's own
+Google account (`docs/contact-mailer.gs`) or through [Resend](https://resend.com).
 Set these environment variables in Vercel (Project → Settings → Environment Variables):
 
-- `RESEND_API_KEY` — email delivery
+- `CONTACT_SCRIPT_URL` — the `/exec` address of the Apps Script web app (tried first)
+- `RESEND_API_KEY` — email delivery through Resend
 - `CONTACT_TO` — recipient (default `info@thespark.ai`)
 - `CONTACT_FROM` — verified sender, e.g. `SPARK Website <site@thespark.ai>`
 
