@@ -47,11 +47,13 @@ npm run dev
 `POST /api/contact` sends the submission by email through [Resend](https://resend.com).
 Set these environment variables in Vercel (Project → Settings → Environment Variables):
 
-- `RESEND_API_KEY` — required for delivery
+- `RESEND_API_KEY` — email delivery
 - `CONTACT_TO` — recipient (default `info@thespark.ai`)
 - `CONTACT_FROM` — verified sender, e.g. `SPARK Website <site@thespark.ai>`
 
-Without `RESEND_API_KEY` submissions are only written to the server log.
+Without `RESEND_API_KEY` submissions go to the former Webflow site's form inbox (Webflow → Site → Forms),
+so the Webflow site must stay hosted until a Resend key is set. If neither accepts the message the visitor
+sees an error with the studio's email address; the form never reports success for an undelivered message.
 
 ## Deploy
 

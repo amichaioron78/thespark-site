@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import { SITE } from "@/lib/content";
+
+const GTM_ID = "GTM-P9MP36S";
+// Same Google Tag Manager container as the former Webflow site. Off on preview deployments.
+const gtmEnabled = process.env.VERCEL_ENV === "production";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -8,6 +13,7 @@ export const metadata: Metadata = {
   description:
     "SPARK is a Tel Aviv product design partner for complex SaaS, AI and mobile products. We turn ambiguity into validated, buildable and usable products through strategy, UX/UI, prototyping and design systems.",
   openGraph: { siteName: "SPARK", type: "website", images: ["/images/64459115e83daf2327465f12_spark.png"] },
+  verification: { google: "4Io1hjUo-AtjR4byLixe7LOJ51Fl9M_jBCiuO1l-D9U" },
   icons: { icon: "/images/644698dbb8358f1b99c136bb_x32.png", apple: "/images/64469934d6c414e99c1fac78_spark_256.jpg" },
 };
 
@@ -23,7 +29,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        {children}
+        {gtmEnabled && (
+          <Script id="gtm" strategy="afterInteractive">
+            {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
+          </Script>
+        )}
+      </body>
     </html>
   );
 }

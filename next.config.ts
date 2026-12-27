@@ -15,6 +15,13 @@ const nextConfig: NextConfig = {
       { source: "/blog", destination: "/spark-blog/main", permanent: true },
       { source: "/spark-blog", destination: "/spark-blog/main", permanent: true },
       { source: "/works-categories", destination: "/works-categories/all", permanent: true },
+      // Unpublished on the old site too; send old links to the works list instead of a 404
+      { source: "/works/bariks", destination: "/works-categories/all", permanent: false },
+      { source: "/services/product-transformation", destination: "/services", permanent: false },
+      // Old Webflow collection item pages (team, clients, testimonials)
+      { source: "/team/:slug", destination: "/about", permanent: true },
+      { source: "/clients/:slug", destination: "/about", permanent: true },
+      { source: "/testimonial/:slug", destination: "/about", permanent: true },
     ];
   },
 };

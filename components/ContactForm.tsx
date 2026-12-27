@@ -20,6 +20,9 @@ export default function ContactForm({ fields, submitLabel = "Submit", successMes
       const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, source }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || "Something went wrong");
+      // Same event the former site sent to Google Tag Manager on a form submit
+      const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+      (w.dataLayer = w.dataLayer || []).push({ event: "generate_lead" });
       setState("done");
       form.reset();
     } catch (err) {
